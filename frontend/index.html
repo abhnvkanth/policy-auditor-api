@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Policy Auditor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Private Policy Auditor</h1>
+        <p>Upload your files, approve the checklist, and get quoted answers</p>
+      </div>
+      <div class="mode-bar">
+        <label class="mode-label">
+          <input type="checkbox" id="demoToggle" checked />
+          Demo Mode
+        </label>
+        <input type="text" id="apiBase" class="api-input" value="http://127.0.0.1:8000" title="Backend address" />
+      </div>
+    </header>
+
+    <div class="stepper">
+      <div class="step active" id="step1"><strong>Step 1</strong>Add Files & Goal</div>
+      <div class="step" id="step2"><strong>Step 2</strong>Review & Approve Checklist</div>
+      <div class="step" id="step3"><strong>Step 3</strong>Your Audit Report</div>
+    </div>
+
+    <div id="statusBanner" class="status-banner"></div>
+
+    <!-- Step 1 -->
+    <section class="panel" id="panelStart">
+      <h2>1. Add Documents & Start Audit</h2>
+      <p class="subtitle">Pick or drop your files below, then write what you want to check.</p>
+
+      <label class="field-label">Your Documents</label>
+      <div class="upload-zone" id="dropZone">
+        <p>Drag and drop a file here, or click to pick one</p>
+        <button type="button" class="btn btn-secondary">Choose a File</button>
+        <small>Works with .txt, .md, and .pdf files</small>
+        <input type="file" id="fileInput" accept=".txt,.md,.pdf" multiple class="hidden" />
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+
+      <label class="field-label" for="goalInput">What should we check?</label>
+      <textarea id="goalInput">Check this agreement for unfair terms, refund traps, and missing details</textarea>
+      <div class="row">
+        <button class="btn btn-primary" id="startBtn" onclick="startAudit()">Start Audit</button>
+        <button class="btn btn-secondary" onclick="resetAll()">Reset</button>
+      </div>
+
+      <div class="resume-box">
+        <input type="text" id="resumeRunId" placeholder="Paste a saved run_id to reopen it..." />
+        <button class="btn btn-secondary" onclick="loadExistingRun()">Load Run</button>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="panel hidden" id="panelApprove">
+      <h2>2. Check the To-Do List</h2>
+      <p class="subtitle">Your run is paused and saved. Edit, add, or remove questions before running the full check.</p>
+      <div class="meta-strip">
+        <span>Run ID: <code id="metaRunId">-</code></span>
+        <span>Status: <code id="metaStatus">awaiting_approval</code></span>
+      </div>
+
+      <div id="checklistEditor"></div>
+
+      <div class="row" style="margin-top: 8px; margin-bottom: 14px;">
+        <button class="btn btn-secondary" onclick="addChecklistItem()">+ Add Check</button>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-primary" id="approveBtn" onclick="submitDecision(true)">Approve & Run Audit</button>
+        <button class="btn btn-danger" onclick="submitDecision(false)">Reject & Cancel</button>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="panel hidden" id="panelReport">
+      <h2>3. Your Audit Report</h2>
+      <p class="subtitle">Each answer shows a label, the exact quote, and the file it came from.</p>
+      <div class="meta-strip">
+        <span>Run ID: <code id="reportRunId">-</code></span>
+        <span>Status: <code id="reportStatus">completed</code></span>
+        <span>Checks Retried: <code id="reportRetries">0</code></span>
+      </div>
+
+      <div id="findingsContainer"></div>
+      <div id="missingContainer" class="missing-box hidden"></div>
+
+      <div class="row">
+        <button class="btn btn-primary" onclick="downloadJson()">Download JSON Report</button>
+        <button class="btn btn-secondary" onclick="resetAll()">Start New Audit</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
