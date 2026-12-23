@@ -74,7 +74,7 @@ policy-auditor-api/
 ### 1. Clone & set up a virtual environment
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/abhnvkanth/policy-auditor-api.git
 cd policy-auditor-api
 
 python -m venv .venv
