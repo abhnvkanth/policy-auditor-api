@@ -1,185 +1,77 @@
-# Private Policy Auditor API
+# Private Policy Auditor
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-Stateful_Workflow-1C3C3C)
-![Pydantic](https://img.shields.io/badge/Pydantic-Structured_Output-E92063?logo=pydantic&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-Checkpointing-003B57?logo=sqlite&logoColor=white)
+An easy-to-use tool that reads your private documents (like contracts, rent agreements, or rulebooks) and checks them for risks, unfair terms, or missing details.
 
-A stateful, human-in-the-loop document auditing API built with **FastAPI**, **LangGraph**, **Pydantic**, and **SQLite**. It audits private local documents (`.txt`, `.md`, and `.pdf`) against a reviewer-approved checklist and returns structured `pass` / `fail` / `unclear` findings backed by exact quotes and file/page citations.
+Instead of guessing or making things up, it **pauses for your approval** first and only gives answers backed by **exact quotes** from your files.
 
 ---
 
-## Problem Statement
+## How It Works (in 3 Steps)
 
-Teams spend significant time manually reviewing private contracts, handbooks, rulebooks, and vendor agreements for hidden risks, missing clauses, or unfair terms. Confidential files often cannot be pasted into public chatbots, and single-pass AI summaries are unreliable without human oversight and verifiable citations.
-
-**Private Policy Auditor API** turns document review into a controlled, auditable backend workflow: it proposes a checklist first, pauses for human approval before running the audit, saves state to SQLite at every step so crashes never lose work, and enforces strict JSON output schemas with exact source quotes.
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    A[POST /audit] --> B[planner_node<br/>Load docs/ & draft checklist]
-    B --> C[approval_node<br/>interrupt() & checkpoint to SQLite]
-    C -.->|POST /audit/{run_id}/approve| D{Approved?}
-    D -- No --> E([Cancelled])
-    D -- Yes --> F[auditor_node<br/>Check docs with quotes & sources]
-    F --> G[grader_node<br/>Verify evidence completeness]
-    G -- "Weak & retries < 2" --> F
-    G -- "Sufficient or max retries" --> H([Completed JSON Report])
-```
-
-### Key Engineering Features
-* **Human-in-the-loop interrupt:** Uses LangGraph's dynamic `interrupt()` inside a pure `approval_node` to halt execution after planning so a human can approve, reject, or edit the checklist before auditing.
-* **Crash-safe persistence:** Persists graph state after every node using `AsyncSqliteSaver` (`audit_state.sqlite`), allowing paused runs to survive server restarts and resume via `run_id`.
-* **Strict structured outputs:** Enforces predictable response contracts with **Pydantic** (`AuditChecklist`, `Finding`, `AuditReport`, `GradeResult`)—no fragile regex parsing over raw markdown.
-* **Bounded self-verification:** A `grader_node` validates that every checklist item is backed by an exact quote or explicitly marked `"Not found"`, looping back to `auditor_node` up to `MAX_RETRIES = 2` to prevent infinite token spend.
-* **Private local ingestion:** Reads `.txt`, `.md`, and `.pdf` files straight from `docs/` via `pypdf`, tagging every chunk with its filename (and page number for PDFs) for traceable citations.
+1. **You tell it what to check:** Drop your file (`.txt`, `.md`, or `.pdf`) into the `docs/` folder, open the webpage, and type a short goal (for example: *"Check for unfair deposit rules and missing pet policies"*).
+2. **You approve the checklist:** Before doing the full check, the AI makes a short to-do list of questions and **pauses**. You can edit, add, or remove any question, then click **Approve & Run Audit**.
+3. **You get a clear report:** Each item comes back labeled:
+   * **PASS** — looks good, backed by a quote.
+   * **FAIL** — risk or problem found, backed by a quote.
+   * **UNCLEAR** — not mentioned in your document (it says `"Not found"` instead of guessing).
 
 ---
 
-## Project Structure
+## What's Inside
 
-```text
-policy-auditor-api/
-├── docs/
-│   └── sample_policy.txt   # Local private documents (.txt, .md, .pdf)
-├── api.py                  # FastAPI endpoints & AsyncSqliteSaver lifespan
-├── graph.py                # LangGraph nodes, routing, interrupt & document loader
-├── schemas.py              # Pydantic output schemas, AuditState & API request models
-├── .env                    # API credentials (gitignored)
-├── .gitignore
-└── README.md
-```
+* `docs/` — Put the documents you want checked here (`sample_policy.txt` and `rent_agreement.txt` are included to try).
+* `index.html` — The webpage you use in your browser (includes a **Demo Mode** so you can try it without any setup).
+* `api.py` — The backend server that connects the webpage to the AI.
+* `graph.py` — The step-by-step workflow that plans, pauses for approval, checks the document, and verifies the quotes.
+* `schemas.py` — Rules that keep the final report clean and structured.
 
 ---
 
-## Tech Stack
+## How to Run It
 
-| Layer | Technology |
-| :--- | :--- |
-| **API Framework** | FastAPI (`fastapi[standard]`), Uvicorn |
-| **Workflow Orchestration** | LangGraph (`StateGraph`, `interrupt`, `Command`) |
-| **Persistence / Checkpointing** | `langgraph-checkpoint-sqlite` (`AsyncSqliteSaver`), `aiosqlite` |
-| **LLM & Validation** | Google Gemini (`gemini-3.5-flash-lite` via `langchain-google-genai`), Pydantic |
-| **Document Parsing** | `pypdf` (PDF page extraction), standard UTF-8 reading (`.txt`, `.md`) |
+### Quick preview (no setup needed)
+Just double-click **`index.html`** to open it in your browser, leave **Demo Mode** checked, and click **Start Audit**.
 
----
+### Run with your own documents
+1. **Download the project:**
+   ```bash
+   git clone [https://github.com/abhnvkanth/policy-auditor-api.git](https://github.com/abhnvkanth/policy-auditor-api.git)
+   cd policy-auditor-api
+   ```
 
-## Getting Started
+2. **Create a virtual environment & install packages:**
+   ```bash
+   python -m venv .venv
 
-### 1. Clone & set up a virtual environment
+   # Windows (PowerShell)
+   .venv\Scripts\Activate.ps1
+   # Mac / Linux
+   source .venv/bin/activate
 
-```bash
-git clone https://github.com/abhnvkanth/policy-auditor-api.git
-cd policy-auditor-api
+   pip install "fastapi[standard]" langgraph langgraph-checkpoint-sqlite langchain-google-genai pydantic python-dotenv aiosqlite pypdf
+   ```
 
-python -m venv .venv
+3. **Add your Gemini API key:**
+   Create a file named `.env` in the main folder and add:
+   ```env
+   GOOGLE_API_KEY=your_gemini_api_key
+   ```
 
-# Windows (PowerShell)
-.venv\Scripts\Activate.ps1
+4. **Start the server:**
+   ```bash
+   fastapi dev api.py
+   ```
 
-# macOS / Linux
-source .venv/bin/activate
-```
+5. **Open the webpage:**
+   Double-click **`index.html`**, **uncheck Demo Mode**, and run your audit!
 
-### 2. Install dependencies
-
-```bash
-pip install "fastapi[standard]" langgraph langgraph-checkpoint-sqlite langchain-google-genai pydantic python-dotenv aiosqlite pypdf
-```
-
-### 3. Configure environment variables
-
-Create a `.env` file in the project root:
-
-```env
-GOOGLE_API_KEY=your_gemini_api_key
-```
-
-### 4. Add documents & start the server
-
-Drop one or more `.txt`, `.md`, or `.pdf` files into `docs/`, then start FastAPI:
-
-```bash
-fastapi dev api.py
-```
-
-Open **`http://127.0.0.1:8000/docs`** to interact with the API via Swagger UI.
+*(Your progress is saved automatically in SQLite—even if you stop the server while waiting to approve, you can paste the `run_id` into the webpage later to pick up right where you left off.)*
 
 ---
 
-## API Reference
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/audit` | Loads `docs/`, drafts a 3–5 item checklist, checkpoints state, and returns `awaiting_approval` with a `run_id`. |
-| `POST` | `/audit/{run_id}/approve` | Resumes a paused run. Accepts `approved: bool` and an optional `edited_checklist` array. |
-| `GET` | `/audit/{run_id}` | Reads the current checkpointed state (`status`, `next_step`, `retry_count`, `checklist`, `report`). |
-
-### Example Flow
-
-**1. Start an audit — `POST /audit`**
-```json
-{
-  "goal": "Check this vendor agreement for refund traps, data privacy risks, and unfair liability terms"
-}
-```
-
-**Response (`200 OK`, paused for review):**
-```json
-{
-  "run_id": "fa960297-70cf-49e8-944b-4dc1d216dc51",
-  "status": "awaiting_approval",
-  "interrupt": {
-    "message": "Review and approve (or edit) this audit checklist before running the full check.",
-    "proposed_checklist": [
-      "Verify if the agreement contains automatic renewal clauses without clear opt-out mechanisms or refund prohibitions.",
-      "Check for clauses that permit the vendor to share or monetize confidential data without explicit client consent.",
-      "Review the limitation of liability section to ensure the vendor's liability is not unreasonably capped while the client's liability remains unlimited.",
-      "Examine the termination terms to confirm whether prepaid fees are entirely non-refundable upon cancellation."
-    ]
-  }
-}
-```
-
-**2. Approve & execute — `POST /audit/{run_id}/approve`**
-```json
-{
-  "approved": true
-}
-```
-
-**Response (`200 OK`, excerpt of structured report):**
-```json
-{
-  "check": "Review the limitation of liability section to ensure the vendor's liability is not unreasonably capped while the client's liability remains unlimited.",
-  "status": "fail",
-  "quote": "Vendor liability is capped at fees paid in the prior 1 month. Customer indemnifies vendor for all third-party claims.",
-  "source": "sample_policy.txt",
-  "note": "Vendor liability is strictly limited to one month of fees, whereas the customer faces broad, unlimited indemnification obligations for all third-party claims."
-}
-```
-
----
-
-## Verifying Crash Recovery
-
-1. Call `POST /audit` and copy the returned `run_id`.
-2. Stop the server (`Ctrl+C`) while `status` is `awaiting_approval`.
-3. Restart the server with `fastapi dev api.py`.
-4. Call `GET /audit/{run_id}` or `POST /audit/{run_id}/approve` — the workflow reloads directly from `audit_state.sqlite` without losing the generated checklist.
-
----
-
-## Limitations & Planned Improvements
-
-* **Current limitation:** Loads full text from `docs/` directly into the model context; very large document collections would exceed optimal prompt size.
-* **Next upgrades:**
-  * Replace full-folder loading with chunked **hybrid retrieval** (vector + keyword search) for large multi-PDF repositories.
-  * Add a `POST /docs/upload` endpoint and a minimal web UI for uploading PDFs and editing checklists inline.
-  * Add an automated evaluation suite (`pytest`) scoring citation accuracy and refusal behavior on missing clauses.
-  * Set `LANGGRAPH_STRICT_MSGPACK=true` in production environments for safer checkpoint deserialization and swap SQLite for PostgreSQL for multi-instance deployments.
+## Built With
+* **Python & FastAPI** (backend server)
+* **LangGraph** (step-by-step workflow with pause & approve)
+* **Google Gemini** (reads documents and drafts checklists)
+* **SQLite** (saves your audit state safely)
+* **HTML, CSS & JavaScript** (simple single-file webpage)
