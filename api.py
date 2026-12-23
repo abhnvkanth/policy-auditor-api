@@ -18,6 +18,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Private Policy Auditor API", lifespan=lifespan)
 
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 
 def _format_output(run_id: str, result: dict) -> dict:
     interrupts = result.get("__interrupt__")
