@@ -1,0 +1,8 @@
+Acme SaaS Vendor Agreement (Section 1 - Refunds & Renewal)
+All annual plans auto-renew for 12 months unless cancelled in writing at least 60 days prior to the renewal date. No refunds are issued for partial months or unused seats.
+
+Section 2 - Data Handling
+Customer documents uploaded to the platform may be processed by sub-processors located outside the customer's region. Encryption at rest is enabled for enterprise plans only.
+
+Section 3 - Liability
+Vendor liability is capped at fees paid in the prior 1 month. Customer indemnifies vendor for all third-party claims.
