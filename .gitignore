@@ -1,17 +1,9 @@
-﻿# Virtual environment
-.venv/
-
-# Secrets
+﻿.venv/
 .env
-
-# Local SQLite checkpoint database
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
-
-# Python cache
 __pycache__/
 *.py[cod]
-
-# Local tooling / telemetry
 .github/
+docs/

@@ -1,12 +1,19 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
+import shutil
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
 from graph import build_graph
 from schemas import ApproveAuditRequest, StartAuditRequest
+
+DOCS_DIR = Path(__file__).resolve().parent / "docs"
+DOCS_DIR.mkdir(exist_ok=True)
+ALLOWED_TYPES = {".txt", ".md", ".pdf"}
 
 
 @asynccontextmanager
@@ -18,15 +25,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Private Policy Auditor API", lifespan=lifespan)
 
-from fastapi.middleware.cors import CORSMiddleware
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 
 def _format_output(run_id: str, result: dict) -> dict:
@@ -49,6 +53,58 @@ def _format_output(run_id: str, result: dict) -> dict:
         "status": "cancelled",
         "approved": result.get("approved"),
     }
+
+
+@app.get("/files")
+def list_files():
+    files = [
+        f.name
+        for f in sorted(DOCS_DIR.iterdir())
+        if f.is_file() and f.suffix.lower() in ALLOWED_TYPES
+    ]
+    return {"files": files}
+
+
+@app.post("/files/upload")
+def upload_file(file: UploadFile = File(...)):
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file chosen.")
+
+    safe_name = Path(file.filename).name
+    if not safe_name or safe_name in {".", ".."}:
+        raise HTTPException(status_code=400, detail="Bad file name.")
+
+    if Path(safe_name).suffix.lower() not in ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Only .txt, .md, and .pdf files are allowed.",
+        )
+
+    target = DOCS_DIR / safe_name
+    if target.resolve().parent != DOCS_DIR.resolve():
+        raise HTTPException(status_code=400, detail="Bad file name.")
+
+    with target.open("wb") as out:
+        shutil.copyfileobj(file.file, out)
+
+    return {"message": f"Uploaded {safe_name}", "filename": safe_name}
+
+
+@app.delete("/files/{filename}")
+def delete_file(filename: str):
+    safe_name = Path(filename).name
+    if safe_name != filename or "/" in filename or "\\" in filename:
+        raise HTTPException(status_code=400, detail="Bad file name.")
+
+    target = DOCS_DIR / safe_name
+    if target.resolve().parent != DOCS_DIR.resolve():
+        raise HTTPException(status_code=400, detail="Bad file name.")
+
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="File not found.")
+
+    target.unlink()
+    return {"message": f"Deleted {safe_name}"}
 
 
 @app.post("/audit")

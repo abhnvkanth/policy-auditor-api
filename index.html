@@ -10,7 +10,6 @@
       --blue-deep: #082744;
       --blue-soft: #1B548A;
       --cream: #FAF0CA;
-      --cream-soft: rgba(250, 240, 202, 0.88);
       --glass-bg: rgba(255, 255, 255, 0.10);
       --glass-border: rgba(250, 240, 202, 0.24);
       --card-bg: rgba(255, 255, 255, 0.94);
@@ -36,12 +35,8 @@
       line-height: 1.5;
     }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    .container { max-width: 960px; margin: 0 auto; }
 
-    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -51,29 +46,27 @@
       margin-bottom: 24px;
     }
 
-    .brand h1 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--cream);
-    }
-
-    .brand p {
-      font-size: 0.92rem;
-      color: rgba(250, 240, 202, 0.78);
-      margin-top: 2px;
-    }
+    .brand h1 { font-size: 1.65rem; font-weight: 700; color: var(--cream); }
+    .brand p { font-size: 0.92rem; color: rgba(250, 240, 202, 0.78); margin-top: 2px; }
 
     .mode-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(12px);
       padding: 8px 14px;
       border-radius: 999px;
       font-size: 0.85rem;
+    }
+
+    .mode-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .mode-bar input[type="checkbox"] {
@@ -94,7 +87,8 @@
       outline: none;
     }
 
-    /* Stepper */
+    .api-input::placeholder { color: rgba(250, 240, 202, 0.6); }
+
     .stepper {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -110,7 +104,6 @@
       border-radius: 12px;
       font-size: 0.86rem;
       color: rgba(250, 240, 202, 0.72);
-      transition: all 0.2s ease;
     }
 
     .step strong {
@@ -128,12 +121,8 @@
       box-shadow: var(--shadow);
     }
 
-    .step.done {
-      border-color: rgba(114, 214, 150, 0.7);
-      color: #D7F7E2;
-    }
+    .step.done { border-color: rgba(114, 214, 150, 0.7); color: #D7F7E2; }
 
-    /* Panels */
     .panel {
       background: var(--card-bg);
       color: var(--text-dark);
@@ -143,19 +132,73 @@
       margin-bottom: 20px;
     }
 
-    .panel h2 {
-      font-size: 1.15rem;
+    .panel h2 { font-size: 1.15rem; color: var(--blue); margin-bottom: 6px; }
+    .panel .subtitle { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    .field-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
       color: var(--blue);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
-    .panel .subtitle {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
+    .upload-zone {
+      border: 2px dashed #A9BDD0;
+      border-radius: 12px;
+      background: #F4F8FC;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 12px;
     }
 
-    textarea, input[type="text"] {
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--blue);
+      background: #E9F1F9;
+    }
+
+    .upload-zone p { font-size: 0.9rem; color: var(--text-dark); margin-bottom: 8px; }
+    .upload-zone small { display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; }
+
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      min-height: 24px;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #E7EEF4;
+      color: var(--blue);
+      border: 1px solid #C9D8E6;
+      padding: 6px 10px 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .file-chip button {
+      border: none;
+      background: rgba(166, 27, 27, 0.12);
+      color: var(--fail-text);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .file-chip button:hover { background: var(--fail-bg); }
+    .no-files { font-size: 0.84rem; color: var(--text-muted); font-style: italic; }
+
+    textarea, input[type="text"]:not(.api-input) {
       width: 100%;
       padding: 12px 14px;
       border: 1.5px solid #D3DDE6;
@@ -165,13 +208,9 @@
       color: var(--text-dark);
       background: #FFFFFF;
       outline: none;
-      transition: border-color 0.2s;
     }
 
-    textarea:focus, input[type="text"]:focus {
-      border-color: var(--blue-soft);
-    }
-
+    textarea:focus, input[type="text"]:not(.api-input):focus { border-color: var(--blue-soft); }
     textarea { min-height: 88px; resize: vertical; }
 
     .row {
@@ -189,32 +228,15 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s ease, background 0.2s ease;
     }
 
-    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-primary {
-      background: var(--blue);
-      color: var(--cream);
-    }
-
+    .btn-primary { background: var(--blue); color: var(--cream); }
     .btn-primary:hover:not(:disabled) { background: var(--blue-soft); }
-
-    .btn-secondary {
-      background: #E7EEF4;
-      color: var(--blue);
-    }
-
+    .btn-secondary { background: #E7EEF4; color: var(--blue); }
     .btn-secondary:hover:not(:disabled) { background: #D7E3EE; }
+    .btn-danger { background: var(--fail-bg); color: var(--fail-text); }
 
-    .btn-danger {
-      background: var(--fail-bg);
-      color: var(--fail-text);
-    }
-
-    /* Resume bar */
     .resume-box {
       margin-top: 18px;
       padding-top: 16px;
@@ -225,14 +247,8 @@
       align-items: center;
     }
 
-    .resume-box input {
-      flex: 1;
-      min-width: 220px;
-      padding: 9px 12px;
-      font-size: 0.86rem;
-    }
+    .resume-box input { flex: 1; min-width: 220px; padding: 9px 12px; font-size: 0.86rem; }
 
-    /* Checklist editor */
     .checklist-item {
       display: flex;
       gap: 8px;
@@ -258,7 +274,6 @@
       font-weight: 700;
     }
 
-    /* Status banner */
     .status-banner {
       display: none;
       padding: 12px 16px;
@@ -271,11 +286,10 @@
     }
 
     .status-banner.error {
-      background: rgba(217, 56, 56, 0.25);
-      border-color: rgba(255, 160, 160, 0.55);
+      background: rgba(217, 56, 56, 0.28);
+      border-color: rgba(255, 160, 160, 0.6);
     }
 
-    /* Run meta */
     .meta-strip {
       display: flex;
       flex-wrap: wrap;
@@ -288,12 +302,8 @@
       border-radius: 10px;
     }
 
-    .meta-strip code {
-      color: var(--blue);
-      font-weight: 600;
-    }
+    .meta-strip code { color: var(--blue); font-weight: 600; }
 
-    /* Findings */
     .finding-card {
       border: 1px solid #DCE5EE;
       border-radius: 12px;
@@ -310,11 +320,7 @@
       margin-bottom: 10px;
     }
 
-    .finding-head h3 {
-      font-size: 0.96rem;
-      color: var(--text-dark);
-      font-weight: 600;
-    }
+    .finding-head h3 { font-size: 0.96rem; color: var(--text-dark); font-weight: 600; }
 
     .badge {
       padding: 3px 10px;
@@ -322,7 +328,6 @@
       font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
       white-space: nowrap;
     }
 
@@ -348,10 +353,7 @@
       margin-bottom: 6px;
     }
 
-    .note {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
+    .note { font-size: 0.88rem; color: var(--text-muted); }
 
     .missing-box {
       margin-top: 16px;
@@ -362,10 +364,7 @@
       font-size: 0.88rem;
     }
 
-    .missing-box ul {
-      margin: 6px 0 0 18px;
-    }
-
+    .missing-box ul { margin: 6px 0 0 18px; }
     .hidden { display: none; }
 
     @media (max-width: 640px) {
@@ -379,45 +378,57 @@
     <header>
       <div class="brand">
         <h1>Private Policy Auditor</h1>
-        <p>Human-in-the-loop document auditing · FastAPI + LangGraph + SQLite</p>
+        <p>Upload your files, approve the checklist, and get quoted answers</p>
       </div>
       <div class="mode-bar">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <label class="mode-label">
           <input type="checkbox" id="demoToggle" checked />
           Demo Mode
         </label>
-        <input type="text" id="apiBase" class="api-input" value="http://127.0.0.1:8000" title="FastAPI Base URL" />
+        <input type="text" id="apiBase" class="api-input" value="http://127.0.0.1:8000" title="Backend address" />
       </div>
     </header>
 
     <div class="stepper">
-      <div class="step active" id="step1"><strong>Step 1</strong>Define Audit Goal</div>
+      <div class="step active" id="step1"><strong>Step 1</strong>Add Files & Goal</div>
       <div class="step" id="step2"><strong>Step 2</strong>Review & Approve Checklist</div>
-      <div class="step" id="step3"><strong>Step 3</strong>Verified Audit Report</div>
+      <div class="step" id="step3"><strong>Step 3</strong>Your Audit Report</div>
     </div>
 
     <div id="statusBanner" class="status-banner"></div>
 
-    <!-- Step 1: Start Audit -->
+    <!-- Step 1 -->
     <section class="panel" id="panelStart">
-      <h2>1. Start a New Policy Audit</h2>
-      <p class="subtitle">The backend reads your local <code>docs/</code> folder, drafts a checklist, and pauses for approval before auditing.</p>
-      <textarea id="goalInput">Check this vendor agreement for refund traps, data privacy risks, and unfair liability terms</textarea>
+      <h2>1. Add Documents & Start Audit</h2>
+      <p class="subtitle">Pick or drop your files below, then write what you want to check.</p>
+
+      <label class="field-label">Your Documents</label>
+      <div class="upload-zone" id="dropZone">
+        <p>Drag and drop a file here, or click to pick one</p>
+        <button type="button" class="btn btn-secondary">Choose a File</button>
+        <small>Works with .txt, .md, and .pdf files</small>
+        <input type="file" id="fileInput" accept=".txt,.md,.pdf" multiple class="hidden" />
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+
+      <label class="field-label" for="goalInput">What should we check?</label>
+      <textarea id="goalInput">Check this agreement for unfair terms, refund traps, and missing details</textarea>
       <div class="row">
         <button class="btn btn-primary" id="startBtn" onclick="startAudit()">Start Audit</button>
         <button class="btn btn-secondary" onclick="resetAll()">Reset</button>
       </div>
 
       <div class="resume-box">
-        <input type="text" id="resumeRunId" placeholder="Paste an existing run_id to recover from SQLite..." />
+        <input type="text" id="resumeRunId" placeholder="Paste a saved run_id to reopen it..." />
         <button class="btn btn-secondary" onclick="loadExistingRun()">Load Run</button>
       </div>
     </section>
 
-    <!-- Step 2: Approval Gate -->
+    <!-- Step 2 -->
     <section class="panel hidden" id="panelApprove">
-      <h2>2. Human-in-the-Loop Approval Gate</h2>
-      <p class="subtitle">Run is paused and checkpointed in SQLite. Edit, add, or remove checklist items before resuming.</p>
+      <h2>2. Check the To-Do List</h2>
+      <p class="subtitle">Your run is paused and saved. Edit, add, or remove questions before running the full check.</p>
       <div class="meta-strip">
         <span>Run ID: <code id="metaRunId">-</code></span>
         <span>Status: <code id="metaStatus">awaiting_approval</code></span>
@@ -435,21 +446,21 @@
       </div>
     </section>
 
-    <!-- Step 3: Report -->
+    <!-- Step 3 -->
     <section class="panel hidden" id="panelReport">
-      <h2>3. Structured Audit Report</h2>
-      <p class="subtitle">Every finding includes a status, exact quote, and source file citation verified by the grader node.</p>
+      <h2>3. Your Audit Report</h2>
+      <p class="subtitle">Each answer shows a label, the exact quote, and the file it came from.</p>
       <div class="meta-strip">
         <span>Run ID: <code id="reportRunId">-</code></span>
         <span>Status: <code id="reportStatus">completed</code></span>
-        <span>Grader Retries: <code id="reportRetries">0</code></span>
+        <span>Checks Retried: <code id="reportRetries">0</code></span>
       </div>
 
       <div id="findingsContainer"></div>
       <div id="missingContainer" class="missing-box hidden"></div>
 
       <div class="row">
-        <button class="btn btn-primary" onclick="downloadJson()">Export JSON Report</button>
+        <button class="btn btn-primary" onclick="downloadJson()">Download JSON Report</button>
         <button class="btn btn-secondary" onclick="resetAll()">Start New Audit</button>
       </div>
     </section>
@@ -459,48 +470,50 @@
     let currentRunId = null;
     let currentChecklist = [];
     let currentReport = null;
+    let demoFiles = ["sample_policy.txt", "rent_agreement.txt"];
+    const allowedExt = [".txt", ".md", ".pdf"];
 
     const demoChecklist = [
-      "Verify if the agreement contains automatic renewal clauses without clear opt-out mechanisms or refund prohibitions.",
-      "Check for clauses that permit the vendor to share or monetize confidential data without explicit client consent.",
-      "Review the limitation of liability section to ensure the vendor's liability is not unreasonably capped while the client's liability remains unlimited.",
-      "Examine the termination terms to confirm whether prepaid fees are entirely non-refundable upon cancellation."
+      "Verify if the agreement contains automatic renewal clauses without clear refund rules.",
+      "Check for clauses that allow sharing or selling customer data without permission.",
+      "Review liability limits to see if the risk is unfair.",
+      "Examine cancellation terms for any non-refundable prepaid fees."
     ];
 
     const demoReport = {
       findings: [
         {
-          check: "Verify if the agreement contains automatic renewal clauses without clear opt-out mechanisms or refund prohibitions.",
+          check: "Verify if the agreement contains automatic renewal clauses without clear refund rules.",
           status: "fail",
           quote: "Agreement auto-renews annually unless cancelled 60 days prior. No refunds are provided after renewal.",
           source: "sample_policy.txt",
-          note: "Auto-renewal requires 60 days advance notice and strictly prohibits refunds once renewed."
+          note: "You must cancel 60 days early, and no refunds are given after renewal."
         },
         {
-          check: "Check for clauses that permit the vendor to share or monetize confidential data without explicit client consent.",
+          check: "Check for clauses that allow sharing or selling customer data without permission.",
           status: "unclear",
           quote: "Not found",
           source: "sample_policy.txt",
-          note: "No explicit clause states whether customer data may be monetized or shared with third parties."
+          note: "Nothing in the file says whether customer data can be shared or sold."
         },
         {
-          check: "Review the limitation of liability section to ensure the vendor's liability is not unreasonably capped while the client's liability remains unlimited.",
+          check: "Review liability limits to see if the risk is unfair.",
           status: "fail",
           quote: "Vendor liability is capped at fees paid in the prior 1 month. Customer indemnifies vendor for all third-party claims.",
           source: "sample_policy.txt",
-          note: "Vendor liability is capped at 1 month of fees, whereas the customer faces broad indemnification obligations."
+          note: "The vendor only covers 1 month of fees, while the customer takes on much bigger risk."
         },
         {
-          check: "Examine the termination terms to confirm whether prepaid fees are entirely non-refundable upon cancellation.",
+          check: "Examine cancellation terms for any non-refundable prepaid fees.",
           status: "pass",
           quote: "Customer may terminate for convenience with 30 days written notice.",
           source: "sample_policy.txt",
-          note: "Termination for convenience is permitted, though refund eligibility for unused prepaid periods should be confirmed."
+          note: "You are allowed to cancel with 30 days notice."
         }
       ],
       missing_info: [
-        "Explicit provisions regarding whether customer data may be monetized or shared for secondary purposes.",
-        "Clarification on pro-rata refunds when terminating early for convenience."
+        "No clear rule on whether customer data can be shared or sold.",
+        "No clear rule on partial refunds when cancelling early."
       ]
     };
 
@@ -532,13 +545,115 @@
       }
     }
 
+    function renderFiles(files) {
+      const list = document.getElementById("fileList");
+      list.innerHTML = "";
+      if (!files.length) {
+        const empty = document.createElement("span");
+        empty.className = "no-files";
+        empty.textContent = "No files loaded yet. Upload a .txt, .md, or .pdf file above.";
+        list.appendChild(empty);
+        return;
+      }
+
+      files.forEach(name => {
+        const chip = document.createElement("span");
+        chip.className = "file-chip";
+
+        const label = document.createElement("span");
+        label.textContent = name;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "×";
+        delBtn.title = "Remove " + name;
+        delBtn.onclick = () => deleteFile(name);
+
+        chip.append(label, delBtn);
+        list.appendChild(chip);
+      });
+    }
+
+    async function loadFiles() {
+      if (isDemo()) {
+        renderFiles(demoFiles);
+        return;
+      }
+      try {
+        const res = await fetch(`${getBaseUrl()}/files`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderFiles(data.files || []);
+      } catch (err) {
+        renderFiles([]);
+        showBanner("Could not load file list. Make sure your updated api.py is running, or turn on Demo Mode.", true);
+      }
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      hideBanner();
+
+      for (const file of files) {
+        const dotIndex = file.name.lastIndexOf(".");
+        const ext = dotIndex >= 0 ? file.name.slice(dotIndex).toLowerCase() : "";
+        if (!allowedExt.includes(ext)) {
+          showBanner(`"${file.name}" is not allowed. Please pick a .txt, .md, or .pdf file.`, true);
+          continue;
+        }
+
+        if (isDemo()) {
+          if (!demoFiles.includes(file.name)) demoFiles.push(file.name);
+          renderFiles(demoFiles);
+          showBanner(`Demo Mode: added "${file.name}" to the preview list.`);
+        } else {
+          try {
+            const formData = new FormData();
+            formData.append("file", file);
+            const res = await fetch(`${getBaseUrl()}/files/upload`, {
+              method: "POST",
+              body: formData
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+            showBanner(`Uploaded "${file.name}".`);
+          } catch (err) {
+            showBanner(`Could not upload "${file.name}": ${err.message}`, true);
+          }
+        }
+      }
+
+      if (!isDemo()) await loadFiles();
+    }
+
+    async function deleteFile(filename) {
+      hideBanner();
+      if (isDemo()) {
+        demoFiles = demoFiles.filter(f => f !== filename);
+        renderFiles(demoFiles);
+        showBanner(`Demo Mode: removed "${filename}".`);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getBaseUrl()}/files/${encodeURIComponent(filename)}`, {
+          method: "DELETE"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        showBanner(`Removed "${filename}".`);
+        await loadFiles();
+      } catch (err) {
+        showBanner(`Could not remove "${filename}": ${err.message}`, true);
+      }
+    }
+
     async function startAudit() {
       const goal = document.getElementById("goalInput").value.trim();
-      if (!goal) return showBanner("Please enter an audit goal first.", true);
+      if (!goal) return showBanner("Please write what you want to check first.", true);
 
       const btn = document.getElementById("startBtn");
       btn.disabled = true;
-      btn.textContent = "Planning checklist...";
+      btn.textContent = "Making checklist...";
       hideBanner();
 
       try {
@@ -547,7 +662,7 @@
           currentRunId = "demo-" + Math.random().toString(36).slice(2, 10);
           currentChecklist = [...demoChecklist];
           openApprovalPanel(currentRunId, "awaiting_approval", currentChecklist);
-          showBanner("Demo Mode: Checklist drafted and paused. Edit items or click Approve to run.");
+          showBanner("Demo Mode: checklist is ready. Edit items or click Approve.");
         } else {
           const res = await fetch(`${getBaseUrl()}/audit`, {
             method: "POST",
@@ -559,10 +674,10 @@
           currentRunId = data.run_id;
           currentChecklist = data.interrupt?.proposed_checklist || data.checklist || [];
           openApprovalPanel(currentRunId, data.status || "awaiting_approval", currentChecklist);
-          showBanner(`Run ${currentRunId} checkpointed in SQLite and awaiting your approval.`);
+          showBanner(`Run ${currentRunId} is saved and waiting for your approval.`);
         }
       } catch (err) {
-        showBanner(`Could not start audit: ${err.message}. Check that FastAPI is running with CORS enabled, or turn on Demo Mode.`, true);
+        showBanner(`Could not start audit: ${err.message}. Check that api.py is running, or turn on Demo Mode.`, true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Start Audit";
@@ -595,6 +710,7 @@
         input.oninput = (e) => { currentChecklist[i] = e.target.value; };
 
         const del = document.createElement("button");
+        del.type = "button";
         del.className = "btn-icon";
         del.textContent = "×";
         del.title = "Remove item";
@@ -617,12 +733,12 @@
       if (!currentRunId) return;
       const cleaned = currentChecklist.map(s => s.trim()).filter(Boolean);
       if (approved && cleaned.length === 0) {
-        return showBanner("Add at least one checklist item before approving.", true);
+        return showBanner("Add at least one item before clicking Approve.", true);
       }
 
       const btn = document.getElementById("approveBtn");
       btn.disabled = true;
-      btn.textContent = approved ? "Auditing docs..." : "Cancelling...";
+      btn.textContent = approved ? "Checking files..." : "Cancelling...";
       hideBanner();
 
       try {
@@ -635,10 +751,10 @@
           } else {
             currentReport = demoReport;
             renderReport(currentRunId, "completed", 0, demoReport);
-            showBanner("Demo Mode: Audit complete. Click Export JSON Report to download.");
+            showBanner("Demo Mode: report is ready.");
           }
         } else {
-          const res = await fetch(`${getBaseUrl()}/audit/${currentRunId}/approve`, {
+          const res = await fetch(`${getBaseUrl()}/audit/${encodeURIComponent(currentRunId)}/approve`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -655,11 +771,11 @@
           } else {
             currentReport = data.report;
             renderReport(currentRunId, data.status || "completed", data.retry_count ?? 0, data.report);
-            showBanner(`Run ${currentRunId} completed successfully.`);
+            showBanner(`Run ${currentRunId} finished.`);
           }
         }
       } catch (err) {
-        showBanner(`Approval request failed: ${err.message}`, true);
+        showBanner(`Could not finish audit: ${err.message}`, true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Approve & Run Audit";
@@ -668,25 +784,25 @@
 
     async function loadExistingRun() {
       const id = document.getElementById("resumeRunId").value.trim();
-      if (!id) return showBanner("Enter a run_id to load.", true);
-      if (isDemo()) return showBanner("Turn off Demo Mode to load a real run_id from SQLite.", true);
+      if (!id) return showBanner("Paste a run_id first.", true);
+      if (isDemo()) return showBanner("Turn off Demo Mode to load a real saved run.", true);
 
       try {
-        const res = await fetch(`${getBaseUrl()}/audit/${id}`);
+        const res = await fetch(`${getBaseUrl()}/audit/${encodeURIComponent(id)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
         const data = await res.json();
         currentRunId = id;
         if (data.status === "completed" && data.report) {
           currentReport = data.report;
           renderReport(id, data.status, data.retry_count ?? 0, data.report);
-          showBanner(`Recovered completed run ${id} from SQLite.`);
+          showBanner(`Loaded finished run ${id}.`);
         } else {
           currentChecklist = data.checklist || [];
           openApprovalPanel(id, data.status || "awaiting_approval", currentChecklist);
-          showBanner(`Recovered paused run ${id} from SQLite.`);
+          showBanner(`Loaded paused run ${id}.`);
         }
       } catch (err) {
-        showBanner(`Failed to load run: ${err.message}`, true);
+        showBanner(`Could not load run: ${err.message}`, true);
       }
     }
 
@@ -718,7 +834,7 @@
       const missingEl = document.getElementById("missingContainer");
       const missing = report?.missing_info || [];
       if (missing.length) {
-        missingEl.innerHTML = `<strong>Missing Information</strong><ul>${missing.map(m => `<li>${escapeHtml(m)}</li>`).join("")}</ul>`;
+        missingEl.innerHTML = `<strong>Missing Details</strong><ul>${missing.map(m => `<li>${escapeHtml(m)}</li>`).join("")}</ul>`;
         missingEl.classList.remove("hidden");
       } else {
         missingEl.classList.add("hidden");
@@ -752,6 +868,45 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
+
+    // File upload events
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+
+    dropZone.addEventListener("click", (e) => {
+      if (e.target !== fileInput) fileInput.click();
+    });
+
+    fileInput.addEventListener("change", () => {
+      handleFiles(fileInput.files);
+      fileInput.value = "";
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("dragover");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById("demoToggle").addEventListener("change", () => {
+      hideBanner();
+      loadFiles();
+    });
+
+    document.getElementById("apiBase").addEventListener("change", () => {
+      if (!isDemo()) loadFiles();
+    });
+
+    loadFiles();
   </script>
 </body>
 </html>
