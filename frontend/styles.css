@@ -191,6 +191,31 @@ header {
 .file-chip button:hover { background: var(--fail-bg); }
 .no-files { font-size: 0.84rem; color: var(--text-muted); font-style: italic; }
 
+/* Added: one-click goal preset pills */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.preset-btn {
+  border: 1px solid #C9D8E6;
+  background: #F4F8FC;
+  color: var(--blue);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.preset-btn:hover {
+  background: #E7EEF4;
+  border-color: var(--blue-soft);
+}
+
 textarea, input[type="text"]:not(.api-input) {
   width: 100%;
   padding: 12px 14px;
@@ -363,4 +388,45 @@ textarea { min-height: 88px; resize: vertical; }
 @media (max-width: 640px) {
   .stepper { grid-template-columns: 1fr; }
   header { flex-direction: column; align-items: flex-start; }
+}
+
+/* Added: clean print / Save as PDF layout */
+@media print {
+  body {
+    background: #FFFFFF;
+    color: var(--text-dark);
+    padding: 0;
+  }
+
+  header,
+  .stepper,
+  .status-banner,
+  #panelStart,
+  #panelApprove,
+  .no-print {
+    display: none !important;
+  }
+
+  .container { max-width: 100%; }
+
+  .panel {
+    background: #FFFFFF;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .finding-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #CBD7E2;
+  }
+
+  .badge,
+  .meta-strip,
+  .quote-box,
+  .missing-box {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }

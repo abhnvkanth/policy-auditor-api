@@ -4,6 +4,13 @@ let currentReport = null;
 let demoFiles = ["sample_policy.txt", "rent_agreement.txt"];
 const allowedExt = [".txt", ".md", ".pdf"];
 
+// Added: one-click goal presets
+const goalPresets = {
+  policy: "Check this agreement for unfair terms, auto-renewal traps, refund rules, and missing details.",
+  sponsor: "Check this sponsorship letter for event dates, deliverables, sponsor benefits, deadlines, and missing signatures.",
+  report: "Check this project report for problem statement, methodology, dataset details, evaluation results, and missing sections."
+};
+
 const demoChecklist = [
   "Verify if the agreement contains automatic renewal clauses without clear refund rules.",
   "Check for clauses that allow sharing or selling customer data without permission.",
@@ -54,6 +61,15 @@ function isDemo() {
 
 function getBaseUrl() {
   return document.getElementById("apiBase").value.trim().replace(/\/+$/, "");
+}
+
+// Added: fills the goal box when a preset pill is clicked
+function setGoal(presetKey) {
+  const goalInput = document.getElementById("goalInput");
+  if (goalPresets[presetKey]) {
+    goalInput.value = goalPresets[presetKey];
+    goalInput.focus();
+  }
 }
 
 function showBanner(msg, isError = false) {
@@ -345,7 +361,6 @@ function renderReport(runId, status, retries, report) {
   const container = document.getElementById("findingsContainer");
   container.innerHTML = "";
 
-  // Added 1: start the three counters at 0
   let passCount = 0;
   let failCount = 0;
   let unclearCount = 0;
@@ -355,8 +370,6 @@ function renderReport(runId, status, retries, report) {
     card.className = "finding-card";
 
     const badgeClass = ["pass", "fail", "unclear"].includes(f.status) ? f.status : "unclear";
-
-    // Added 2: add 1 to the matching counter (uses badgeClass so unknown labels count as unclear)
     if (badgeClass === "pass") passCount++;
     else if (badgeClass === "fail") failCount++;
     else unclearCount++;
@@ -373,7 +386,6 @@ function renderReport(runId, status, retries, report) {
     container.appendChild(card);
   });
 
-  // Added 3: show the final summary text
   document.getElementById("reportSummary").textContent =
     `${passCount} Pass · ${failCount} Fail · ${unclearCount} Unclear`;
 

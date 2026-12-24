@@ -46,6 +46,12 @@
       <div class="file-list" id="fileList"></div>
 
       <label class="field-label" for="goalInput">What should we check?</label>
+      <!-- Added: one-click goal buttons -->
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="setGoal('policy')">Agreement / Policy</button>
+        <button type="button" class="preset-btn" onclick="setGoal('sponsor')">Sponsorship Letter</button>
+        <button type="button" class="preset-btn" onclick="setGoal('report')">Project Report</button>
+      </div>
       <textarea id="goalInput">Check this agreement for unfair terms, refund traps, and missing details</textarea>
       <div class="row">
         <button class="btn btn-primary" id="startBtn" onclick="startAudit()">Start Audit</button>
@@ -87,16 +93,17 @@
         <span>Run ID: <code id="reportRunId">-</code></span>
         <span>Status: <code id="reportStatus">completed</code></span>
         <span>Checks Retried: <code id="reportRetries">0</code></span>
-        <!-- Added: summary count -->
         <span>Summary: <code id="reportSummary">-</code></span>
       </div>
 
       <div id="findingsContainer"></div>
       <div id="missingContainer" class="missing-box hidden"></div>
 
-      <div class="row">
-        <button class="btn btn-primary" onclick="downloadJson()">Download JSON Report</button>
-        <button class="btn btn-secondary" onclick="resetAll()">Start New Audit</button>
+      <!-- Added: no-print class and Print / Save as PDF button -->
+      <div class="row no-print">
+        <button type="button" class="btn btn-primary" onclick="downloadJson()">Download JSON Report</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">Print / Save as PDF</button>
+        <button type="button" class="btn btn-secondary" onclick="resetAll()">Start New Audit</button>
       </div>
     </section>
   </div>
