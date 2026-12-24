@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
@@ -13,6 +14,7 @@ from schemas import ApproveAuditRequest, StartAuditRequest
 
 DOCS_DIR = Path(__file__).resolve().parent / "docs"
 DOCS_DIR.mkdir(exist_ok=True)
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
 ALLOWED_TYPES = {".txt", ".md", ".pdf"}
 
 
@@ -168,3 +170,6 @@ async def get_audit(run_id: str):
         "checklist": snapshot.values.get("checklist", []),
         "report": snapshot.values.get("final_report"),
     }
+
+
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
