@@ -1,77 +1,92 @@
 # Private Policy Auditor
 
-An easy-to-use tool that reads your private documents (like contracts, rent agreements, or rulebooks) and checks them for risks, unfair terms, or missing details.
+A stateful, human-in-the-loop document auditing app built with **FastAPI**, **LangGraph**, **SQLite**, **Gemini**, and a dependency-free **Vanilla HTML/CSS/JS** frontend. Upload private `.txt`, `.md`, or `.pdf` files, review and edit the generated checklist before the audit runs, and receive a quoted report with exact file/page citations.
 
-Instead of guessing or making things up, it **pauses for your approval** first and only gives answers backed by **exact quotes** from your files.
+## Features
 
----
+- **Human-in-the-loop checklist approval:** Audits pause after planning and persist state in SQLite so you can edit, add, or remove checks (or resume a saved `run_id` later).
+- **Grounded citations:** Every finding returns `pass`, `fail`, or `unclear` with an exact quote (or `Not found`) and filename (plus page number for PDFs).
+- **Auto-date & retry grading loop:** Injects today's date fresh on every run (`date.today()`) for deadline checks and runs a grader node that retries up to 2 times if checks are skipped or vague.
+- **Modular web UI:**
+  - Drag-and-drop file upload and management (`.txt`, `.md`, `.pdf`)
+  - One-click goal presets (**Agreement / Policy**, **Sponsorship Letter**, **Project Report**)
+  - Pass / Fail / Unclear summary count
+  - **Print / Save as PDF** clean white report layout + **Download JSON Report**
+  - Built-in **Demo Mode** to explore the UI without running the backend
 
-## How It Works (in 3 Steps)
+## Workflow
 
-1. **You tell it what to check:** Drop your file (`.txt`, `.md`, or `.pdf`) into the `docs/` folder, open the webpage, and type a short goal (for example: *"Check for unfair deposit rules and missing pet policies"*).
-2. **You approve the checklist:** Before doing the full check, the AI makes a short to-do list of questions and **pauses**. You can edit, add, or remove any question, then click **Approve & Run Audit**.
-3. **You get a clear report:** Each item comes back labeled:
-   * **PASS** — looks good, backed by a quote.
-   * **FAIL** — risk or problem found, backed by a quote.
-   * **UNCLEAR** — not mentioned in your document (it says `"Not found"` instead of guessing).
+```text
+START
+  └─▶ planner    (reads docs/, builds 3–5 concrete checks using today's date)
+        └─▶ approval   (pauses & saves state to SQLite via LangGraph interrupt)
+              ├─ rejected ─▶ END
+              └─ approved ─▶ auditor (evaluates every check with exact quotes)
+                               └─▶ grader (verifies coverage & dates; retries up to 2x)
+                                     ├─ insufficient ─▶ auditor
+                                     └─ sufficient / max retries ─▶ END
+```
 
----
+## Project Structure
 
-## What's Inside
+```text
+policy-auditor-api/
+├── api.py              # FastAPI server & REST endpoints
+├── graph.py            # LangGraph state graph, doc loader, and Gemini prompts
+├── schemas.py          # Pydantic schemas & AuditState definition
+├── frontend/
+│   ├── index.html      # 3-step UI markup
+│   ├── styles.css      # Blue & cream glassmorphism theme + @media print layout
+│   └── app.js          # Uploads, Demo Mode, goal presets, report rendering, API calls
+├── docs/               # Local uploaded documents (gitignored)
+├── .env                # API keys (gitignored)
+└── .gitignore
+```
 
-* `docs/` — Put the documents you want checked here (`sample_policy.txt` and `rent_agreement.txt` are included to try).
-* `index.html` — The webpage you use in your browser (includes a **Demo Mode** so you can try it without any setup).
-* `api.py` — The backend server that connects the webpage to the AI.
-* `graph.py` — The step-by-step workflow that plans, pauses for approval, checks the document, and verifies the quotes.
-* `schemas.py` — Rules that keep the final report clean and structured.
+## API Endpoints
 
----
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/files` | List documents currently stored in `docs/` |
+| `POST` | `/files/upload` | Upload a `.txt`, `.md`, or `.pdf` file into `docs/` |
+| `DELETE` | `/files/{filename}` | Delete a document from `docs/` |
+| `POST` | `/audit` | Start a new run (`{"goal": "..."}`) and pause for approval |
+| `POST` | `/audit/{run_id}/approve` | Approve/reject and submit `edited_checklist` to finish the run |
+| `GET` | `/audit/{run_id}` | Retrieve a paused or completed audit run by ID |
 
-## How to Run It
+## Quick Start (Windows PowerShell)
 
-### Quick preview (no setup needed)
-Just double-click **`index.html`** to open it in your browser, leave **Demo Mode** checked, and click **Start Audit**.
-
-### Run with your own documents
-1. **Download the project:**
-   ```bash
+1. **Clone the repo and create a virtual environment:**
+   ```powershell
    git clone [https://github.com/abhnvkanth/policy-auditor-api.git](https://github.com/abhnvkanth/policy-auditor-api.git)
    cd policy-auditor-api
-   ```
-
-2. **Create a virtual environment & install packages:**
-   ```bash
    python -m venv .venv
-
-   # Windows (PowerShell)
-   .venv\Scripts\Activate.ps1
-   # Mac / Linux
-   source .venv/bin/activate
-
-   pip install "fastapi[standard]" langgraph langgraph-checkpoint-sqlite langchain-google-genai pydantic python-dotenv aiosqlite pypdf
+   .\.venv\Scripts\Activate.ps1
    ```
 
-3. **Add your Gemini API key:**
-   Create a file named `.env` in the main folder and add:
+2. **Install dependencies:**
+   ```powershell
+   pip install fastapi uvicorn python-multipart python-dotenv pypdf langchain-google-genai langgraph langgraph-checkpoint-sqlite
+   ```
+
+3. **Configure your API key:**
+   Create a `.env` file in the root folder with your Gemini API key:
    ```env
-   GOOGLE_API_KEY=your_gemini_api_key
+   GOOGLE_API_KEY=your-api-key-here
    ```
+   *(Configured in `graph.py` to use `gemini-3.5-flash-lite`.)*
 
-4. **Start the server:**
-   ```bash
-   fastapi dev api.py
+4. **Start the backend:**
+   ```powershell
+   uvicorn api:app --reload
    ```
+   The API runs at `http://127.0.0.1:8000`.
 
-5. **Open the webpage:**
-   Double-click **`index.html`**, **uncheck Demo Mode**, and run your audit!
+5. **Open the frontend:**
+   Open `frontend/index.html` in your browser.
+   - Keep **Demo Mode** checked to preview the workflow with sample data.
+   - Uncheck **Demo Mode** to upload your own files and run real audits against the local backend.
 
-*(Your progress is saved automatically in SQLite—even if you stop the server while waiting to approve, you can paste the `run_id` into the webpage later to pick up right where you left off.)*
+## Privacy Note
 
----
-
-## Built With
-* **Python & FastAPI** (backend server)
-* **LangGraph** (step-by-step workflow with pause & approve)
-* **Google Gemini** (reads documents and drafts checklists)
-* **SQLite** (saves your audit state safely)
-* **HTML, CSS & JavaScript** (simple single-file webpage)
+`.gitignore` excludes `docs/`, `.env`, local SQLite checkpointer files (`*.sqlite*`), and `.venv/`, so uploaded PDFs, secrets, and saved audit histories stay on your machine and are never pushed to GitHub.
