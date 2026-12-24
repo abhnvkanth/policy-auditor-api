@@ -345,11 +345,22 @@ function renderReport(runId, status, retries, report) {
   const container = document.getElementById("findingsContainer");
   container.innerHTML = "";
 
+  // Added 1: start the three counters at 0
+  let passCount = 0;
+  let failCount = 0;
+  let unclearCount = 0;
+
   (report?.findings || []).forEach(f => {
     const card = document.createElement("div");
     card.className = "finding-card";
 
     const badgeClass = ["pass", "fail", "unclear"].includes(f.status) ? f.status : "unclear";
+
+    // Added 2: add 1 to the matching counter (uses badgeClass so unknown labels count as unclear)
+    if (badgeClass === "pass") passCount++;
+    else if (badgeClass === "fail") failCount++;
+    else unclearCount++;
+
     card.innerHTML = `
       <div class="finding-head">
         <h3>${escapeHtml(f.check)}</h3>
@@ -361,6 +372,10 @@ function renderReport(runId, status, retries, report) {
     `;
     container.appendChild(card);
   });
+
+  // Added 3: show the final summary text
+  document.getElementById("reportSummary").textContent =
+    `${passCount} Pass · ${failCount} Fail · ${unclearCount} Unclear`;
 
   const missingEl = document.getElementById("missingContainer");
   const missing = report?.missing_info || [];
